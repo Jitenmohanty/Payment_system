@@ -1,0 +1,42 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: demo_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  auth:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/demo_db
+      - JWT_SECRET=devsecret
+      - AUTH_PORT=4001
+    depends_on:
+      - db
+    ports:
+      - "4001:4001"
+
+  main:
+    build:
+      context: ./main-service
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/demo_db
+      - STRIPE_SECRET_KEY=sk_test_...
+      - MAIN_PORT=4000
+      - IMAGE_COST_USD=0.05
+    depends_on:
+      - db
+    ports:
+      - "4000:4000"
+
+volumes:
+  db_data:

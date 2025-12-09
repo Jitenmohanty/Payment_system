@@ -1,0 +1,1 @@
+ALTER TABLE "organisation_billing" ADD COLUMN "price_per_image" numeric(10, 2) DEFAULT '0.05';
